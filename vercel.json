@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/.netlify/functions/:fn",
+      "destination": "/netlify/functions/:fn"
+    }
+  ]
+}
