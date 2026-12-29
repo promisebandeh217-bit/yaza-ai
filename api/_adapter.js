@@ -1,4 +1,22 @@
-module.exports = async function runAdapter(netlifyHandler, req, res) {
+module.exports = async function runAdapter(modulePromise, req, res) {
+  let mod;
+  try {
+    mod = await modulePromise;
+  } catch (err) {
+    res.status(500).json({ error: "Failed to load function: " + (err.message || err) });
+    return;
+  }
+
+  const netlifyHandler =
+    (mod && mod.handler) ||
+    (mod && mod.default && mod.default.handler) ||
+    (typeof (mod && mod.default) === "function" ? mod.default : null);
+
+  if (typeof netlifyHandler !== "function") {
+    res.status(500).json({ error: "Handler export not found in function module" });
+    return;
+  }
+
   const chunks = [];
   for await (const chunk of req) {
     chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
@@ -27,7 +45,21 @@ module.exports = async function runAdapter(netlifyHandler, req, res) {
     Object.entries(headers).forEach(([k, v]) => {
       if (v !== undefined) res.setHeader(k, v);
     });
-    res.status(statusCode).send((result && result.body) || "");
+
+    const body = result && result.body;
+    if (body && typeof body.getReader === "function") {
+      res.status(statusCode);
+      const reader = body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) res.write(Buffer.from(value));
+      }
+      res.end();
+      return;
+    }
+
+    res.status(statusCode).send(body || "");
   } catch (err) {
     res.status(500).json({ error: err.message || "Function error" });
   }
