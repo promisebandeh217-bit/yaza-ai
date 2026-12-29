@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yaza AI — Owner Back Office</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #09090d; color: #f4f4f5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 24px; display: flex; justify-content: center; }
+    .box { width: 100%; max-width: 720px; background: #12121c; border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    h2 { color: #ffffff; }
+    h3 { color: #c4b5fd; font-size: 1.02rem; }
+    input { width: 100%; background: #181826; border: 1px solid rgba(139, 92, 246, 0.3); color: #ffffff; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
+    button { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: #ffffff; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.approve-btn { background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%); }
+    button.reject-btn { background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%); }
+    .section-box { background: #151522; border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: #181826; border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 7px; font-size: 0.9rem; }
+    .log-row { background: #181826; padding: 8px 11px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; border-left: 3px solid #22c55e; }
+    .log-row.fail { border-left-color: #ef4444; }
+    .proof-img { max-width: 240px; border-radius: 8px; border: 1px solid rgba(139, 92, 246, 0.35); margin-top: 4px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    code { background: rgba(139, 92, 246, 0.2); padding: 1px 5px; border-radius: 4px; color: #e0e7ff; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>🛡️ Yaza AI — Owner Back Office</h2>
+    <div id="loginBox" style="display:flex;flex-direction:column;gap:10px;">
+      <input type="email" id="admEmail" placeholder="Owner Email" />
+      <input type="password" id="admPass" placeholder="Password" />
+      <button id="admLoginBtn">Sign In</button>
+      <div id="admErr" style="color:#f87171;font-size:0.88rem;font-weight:700;"></div>
+    </div>
+
+    <div id="panelBox" style="display:none;flex-direction:column;gap:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span id="admUser" style="color:#c4b5fd;font-size:0.85rem;"></span>
+        <button id="refreshAllBtn" style="padding:7px 13px;">🔄 Refresh All</button>
+      </div>
+
+      <!-- Payment Verification Section -->
+      <div class="section-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>💳 Pending Mobile Money Payments</h3>
+          <button id="refreshPayBtn" style="padding:5px 10px;font-size:0.8rem;">Refresh Payments</button>
+        </div>
+        <p style="font-size:0.8rem;color:#fbbf24;">⚠️ Verify the real Airtel Money (0992879788) or TNM Mpamba (0890803242) SMS on your phone before approving.</p>
+        <div id="payList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <!-- Watcher AI & Key Manager AI Section -->
+      <div class="section-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>🤖 Watcher AI & Key Manager Status</h3>
+          <button id="refreshWatcherBtn" style="padding:5px 10px;font-size:0.8rem;">Refresh Logs</button>
+        </div>
+        <div id="watcherSummary" class="card" style="font-size:0.86rem;line-height:1.55;">Loading Key Manager status...</div>
+        <div id="watcherLogs" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_KEY = "AIzaSyDPxHbo3jobqQUF4mSJNkTqpRVFTK8Tu6U";
+    const PROJECT_ID = "yaza-ai-d5ed4";
+    const idHost = "identitytoolkit." + "googleapis.com";
+    const fsHost = "firestore." + "googleapis.com";
+    const OWNER_EMAILS = new Set(["promisebandeh217@gmail.com", "promisebandeh6@gmail.com"]);
+    let token = "";
+
+    document.getElementById("admLoginBtn").onclick = async function () {
+      const errEl = document.getElementById("admErr");
+      errEl.textContent = "";
+      const email = document.getElementById("admEmail").value.trim();
+      const password = document.getElementById("admPass").value;
+      if (!OWNER_EMAILS.has(email.toLowerCase())) {
+        errEl.textContent = "Access Denied: Only the owner account can open this Back Office.";
+        return;
+      }
+      const res = await fetch("https://" + idHost + "/v1/accounts:signInWithPassword?key=" + API_KEY, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = (data.error && data.error.message) || "Login failed";
+        return;
+      }
+      token = data.idToken;
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("panelBox").style.display = "flex";
+      document.getElementById("admUser").textContent = "Signed in as " + data.email;
+      loadPayments();
+      loadWatcherStatus();
+    };
+
+    async function loadPayments() {
+      const list = document.getElementById("payList");
+      list.innerHTML = "Loading...";
+      const res = await fetch("https://" + fsHost + "/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/pending_payments", {
+        headers: { "Authorization": "Bearer " + token }
+      });
+      const data = await res.json();
+      const pending = (data.documents || []).filter(function (d) {
+        return (d.fields && d.fields.status && d.fields.status.stringValue) === "pending";
+      }).sort(function (a, b) {
+        const da = (a.fields && a.fields.createdAt && a.fields.createdAt.stringValue) || "";
+        const db = (b.fields && b.fields.createdAt && b.fields.createdAt.stringValue) || "";
+        return db.localeCompare(da);
+      });
+
+      if (!pending.length) {
+        list.innerHTML = "<div style='color:#a1a1aa;font-size:0.86rem;'>No pending payments right now.</div>";
+        return;
+      }
+
+      list.innerHTML = "";
+      pending.forEach(function (doc) {
+        const f = doc.fields || {};
+        const uid = (f.uid && f.uid.stringValue) || "";
+        const email = (f.email && f.email.stringValue) || "";
+        const plan = (f.plan && f.plan.stringValue) || "Pro";
+        const cycle = (f.cycle && f.cycle.stringValue) || "monthly";
+        const amount = (f.amount && f.amount.stringValue) || (plan === "Premier" ? "MWK 15,000" : "MWK 7,000");
+        const provider = (f.provider && f.provider.stringValue) || "";
+        const payerPhone = (f.payerPhone && f.payerPhone.stringValue) || "Not provided";
+        const txRef = (f.txRef && f.txRef.stringValue) || "";
+        const screenshotData = (f.screenshotData && f.screenshotData.stringValue) || "";
+        const createdAt = (f.createdAt && f.createdAt.stringValue) || "";
+
+        const c = document.createElement("div");
+        c.className = "card";
+        c.innerHTML =
+          "<div><strong>User:</strong> " + email + "</div>" +
+          "<div><strong>Plan:</strong> Yaza " + plan + " (" + cycle + ") — <strong>" + amount + "</strong></div>" +
+          "<div><strong>Network:</strong> " + provider + " | <strong>Sender Phone:</strong> " + payerPhone + "</div>" +
+          "<div><strong>Transaction ID:</strong> <code>" + txRef + "</code></div>" +
+          "<div style='font-size:0.78rem;color:#a1a1aa;'>Submitted: " + (createdAt ? new Date(createdAt).toLocaleString() : "Recently") + "</div>";
+
+        if (screenshotData && screenshotData.startsWith("data:image/")) {
+          const img = document.createElement("img");
+          img.src = screenshotData;
+          img.alt = "Payment Proof";
+          img.className = "proof-img";
+          c.appendChild(img);
+        }
+
+        const btnRow = document.createElement("div");
+        btnRow.className = "btn-row";
+
+        const approveBtn = document.createElement("button");
+        approveBtn.className = "approve-btn";
+        approveBtn.textContent = "✅ Approve & Activate";
+        approveBtn.onclick = async function () {
+          approveBtn.disabled = true;
+          rejectBtn.disabled = true;
+          const now = new Date();
+          const days = cycle === "yearly" ? 365 : 30;
+          const expires = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+          const receiptId = "RCP-" + Date.now().toString().slice(-6);
+
+          await fetch("https://" + fsHost + "/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/users/" + uid + "/profile/tier", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify({
+              fields: {
+                plan: { stringValue: plan },
+                cycle: { stringValue: cycle },
+                amount: { stringValue: amount },
+                provider: { stringValue: provider },
+                payerPhone: { stringValue: payerPhone },
+                txRef: { stringValue: txRef },
+                receiptId: { stringValue: receiptId },
+                email: { stringValue: email },
+                startedAt: { stringValue: now.toISOString() },
+                expiresAt: { stringValue: expires.toISOString() },
+                lastPaymentStatus: { stringValue: "approved" },
+                rejectionReason: { stringValue: "" },
+                updatedAt: { stringValue: now.toISOString() }
+              }
+            })
+          });
+
+          await fetch("https://" + fsHost + "/v1/" + doc.name + "?updateMask.fieldPaths=status&updateMask.fieldPaths=receiptId&updateMask.fieldPaths=approvedAt", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify({
+              fields: {
+                status: { stringValue: "approved" },
+                receiptId: { stringValue: receiptId },
+                approvedAt: { stringValue: now.toISOString() }
+              }
+            })
+          });
+          c.remove();
+        };
+
+        const rejectBtn = document.createElement("button");
+        rejectBtn.className = "reject-btn";
+        rejectBtn.textContent = "❌ Reject";
+        rejectBtn.onclick = async function () {
+          const reason = prompt("Enter friendly reason for rejecting this payment:", "We could not confirm this Transaction ID on our Airtel Money / TNM Mpamba statement. Please check the ID and submit again.");
+          if (!reason) return;
+          approveBtn.disabled = true;
+          rejectBtn.disabled = true;
+
+          await fetch("https://" + fsHost + "/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/users/" + uid + "/profile/tier", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify({
+              fields: {
+                lastPaymentStatus: { stringValue: "rejected" },
+                rejectionReason: { stringValue: reason.trim() },
+                updatedAt: { stringValue: new Date().toISOString() }
+              }
+            })
+          });
+
+          await fetch("https://" + fsHost + "/v1/" + doc.name + "?updateMask.fieldPaths=status&updateMask.fieldPaths=rejectionReason", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify({
+              fields: {
+                status: { stringValue: "rejected" },
+                rejectionReason: { stringValue: reason.trim() }
+              }
+            })
+          });
+          c.remove();
+        };
+
+        btnRow.appendChild(approveBtn);
+        btnRow.appendChild(rejectBtn);
+        c.appendChild(btnRow);
+        list.appendChild(c);
+      });
+    }
+
+    async function loadWatcherStatus() {
+      const summaryEl = document.getElementById("watcherSummary");
+      const logsEl = document.getElementById("watcherLogs");
+      summaryEl.textContent = "Checking Key Manager & Watcher logs...";
+      logsEl.innerHTML = "";
+      try {
+        const res = await fetch("/.netlify/functions/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({ action: "watcher_status" })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          summaryEl.textContent = data.error || "Unable to load Watcher status.";
+          return;
+        }
+        const keysText = (data.configuredKeyNumbers && data.configuredKeyNumbers.length)
+          ? data.configuredKeyNumbers.map(function (n) { return "Key #" + n; }).join(", ")
+          : "None configured";
+        const lastKeyText = data.lastWorkingKey
+          ? (data.lastWorkingKey === 99 ? "Cloudflare Backup (#99)" : "Key #" + data.lastWorkingKey)
+          : "No requests logged yet";
+
+        summaryEl.innerHTML =
+          "<div><strong>Configured Groq Keys:</strong> " + keysText + "</div>" +
+          "<div><strong>Last Working Key:</strong> <span style='color:#4ade80;font-weight:700;'>" + lastKeyText + "</span></div>";
+
+        const logs = Array.isArray(data.logs) ? data.logs : [];
+        if (!logs.length) {
+          logsEl.innerHTML = "<div style='color:#a1a1aa;font-size:0.84rem;'>No Watcher logs recorded yet.</div>";
+          return;
+        }
+
+        logs.forEach(function (l) {
+          const row = document.createElement("div");
+          const isOk = l.status === "SUCCESS";
+          row.className = "log-row" + (isOk ? "" : " fail");
+          const keyLabel = l.keyNumber === 99 ? "CF Backup" : ("Key #" + l.keyNumber);
+          row.innerHTML =
+            "<span><strong>" + l.status + "</strong> · " + keyLabel + " · Error: <code>" + l.errorCode + "</code></span>" +
+            "<span style='color:#a1a1aa;'>" + l.durationMs + "ms · " + new Date(l.time).toLocaleTimeString() + "</span>";
+          logsEl.appendChild(row);
+        });
+      } catch (e) {
+        summaryEl.textContent = "Run netlify dev on port 8888 to view live Watcher logs.";
+      }
+    }
+
+    document.getElementById("refreshWatcherBtn").onclick = loadWatcherStatus;
+    document.getElementById("refreshPayBtn").onclick = loadPayments;
+    document.getElementById("refreshAllBtn").onclick = function () {
+      loadPayments();
+      loadWatcherStatus();
+    };
+  </script>
+</body>
+</html>
