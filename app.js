@@ -532,7 +532,6 @@
       payStatusMsg.textContent = "Stripe unavailable right now. Use Airtel Money or TNM Mpamba above.";
     }
   };
-
   function compressProofScreenshot(file) {
     return new Promise(function (resolve) {
       if (!file) { resolve(""); return; }
@@ -709,6 +708,7 @@
       setSidebarOpen(false);
     }
   });
+
   menuRenameBtn.onclick = function () {
     chatMenu.classList.remove("open");
     const t = sessions.find(function (s) { return s.id === menuTargetId; });
@@ -991,8 +991,16 @@
     return res;
   }
 
+  function safeHttpUrl(url) {
+    const raw = String(url || "").trim();
+    if (/^https?:\/\/[^\s"'<>]+$/i.test(raw)) return raw;
+    return "";
+  }
+
   function renderSimpleMarkdown(el, md) {
-    const sanitizedMd = String(md || "").replace(/\[([^\]]+\.(?:docx?|pdf|xlsx?|txt))\]\(\s*(?:\/file\/|sandbox:|https?:\/\/example)[^)]+\)/gi, "**$1**");
+    const strippedMd = String(md || "")
+      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, "$1")
+      .replace(/\[([^\]]+\.(?:docx?|pdf|xlsx?|txt))\]\(\s*(?:\/file\/|sandbox:|https?:\/\/example)[^)]+\)/gi, "**$1**");
     const out = [];
     let inCode = false;
     let inList = false;
@@ -1000,7 +1008,12 @@
 
     const inl = function (s) {
       const esc = s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      return formatInlineTicks(esc)
+      const withLinks = esc.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, label, href) {
+        const cleanHref = href.replace(/&amp;/g, "&");
+        if (!safeHttpUrl(cleanHref)) return label;
+        return "<a href=\"" + cleanHref.replace(/"/g, "&quot;") + "\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#a78bfa;text-decoration:underline;\">" + label + "</a>";
+      });
+      return formatInlineTicks(withLinks)
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/\*([^*]+)\*/g, "<em>$1</em>");
     };
@@ -1014,7 +1027,7 @@
       }
     };
 
-    sanitizedMd.split("\n").forEach(function (line) {
+    strippedMd.split("\n").forEach(function (line) {
       const tm = line.trim();
       if (tm.startsWith(FENCE)) {
         fList(); fTbl();
@@ -1149,13 +1162,32 @@
     if (beforeImageUrl) {
       const grid = document.createElement("div");
       grid.className = "before-after-grid";
-      grid.innerHTML =
-        "<div class='before-after-card'><span>Original (Click to zoom)</span><img class='ba-orig' src='" + beforeImageUrl + "' alt='Original' /></div>" +
-        "<div class='before-after-card'><span>Edited (Click to zoom)</span><img class='ba-edit' src='" + imageUrl + "' alt='Edited' /></div>";
-      const origEl = grid.querySelector(".ba-orig");
-      const editEl = grid.querySelector(".ba-edit");
-      if (origEl) origEl.onclick = function () { openImageZoom(beforeImageUrl); };
-      if (editEl) editEl.onclick = function () { openImageZoom(imageUrl); };
+      const origCard = document.createElement("div");
+      origCard.className = "before-after-card";
+      const origLabel = document.createElement("span");
+      origLabel.textContent = "Original (Click to zoom)";
+      const origEl = document.createElement("img");
+      origEl.className = "ba-orig";
+      origEl.src = beforeImageUrl;
+      origEl.alt = "Original";
+      origEl.onclick = function () { openImageZoom(beforeImageUrl); };
+      origCard.appendChild(origLabel);
+      origCard.appendChild(origEl);
+
+      const editCard = document.createElement("div");
+      editCard.className = "before-after-card";
+      const editLabel = document.createElement("span");
+      editLabel.textContent = "Edited (Click to zoom)";
+      const editEl = document.createElement("img");
+      editEl.className = "ba-edit";
+      editEl.src = imageUrl;
+      editEl.alt = "Edited";
+      editEl.onclick = function () { openImageZoom(imageUrl); };
+      editCard.appendChild(editLabel);
+      editCard.appendChild(editEl);
+
+      grid.appendChild(origCard);
+      grid.appendChild(editCard);
       b.appendChild(grid);
     } else {
       const im = document.createElement("img");
@@ -1189,20 +1221,21 @@
     chatBox.appendChild(row);
     if (scroll) scrollToElementTop(row);
   }
-
   function renderChat() {
     const s = getCurrentSession();
     chatBox.innerHTML = "";
     if (!s || !s.messages.length) {
       const hero = document.createElement("div");
       hero.className = "welcome-hero";
-      hero.innerHTML = "<h1>Welcome to Yaza AI</h1><p>Ask anything, upload & edit Word or PDF documents, edit or generate pictures, or chat in English, Chichewa, Chitumbuka, and Chiyao.</p>";
+      hero.innerHTML = "<h1>Welcome to Yaza AI</h1><p>Ask anything, upload & edit Word or PDF documents, edit or generate pictures, search live web info, or chat in English, Chichewa, Chitumbuka, and Chiyao.</p>";
       chatBox.appendChild(hero);
       return;
     }
     s.messages.forEach(function (m, idx) {
       const mKey = s.id + "_" + idx;
-      if (m.imageUrl) {
+      if (Array.isArray(m.searchImages) && m.searchImages.length) {
+        appendImageSearchGrid(m.searchQuery || m.content, m.searchImages, false, mKey);
+      } else if (m.imageUrl) {
         appendImageBubble(m.content, m.imageUrl, false, mKey, m.beforeImageUrl || null);
       } else {
         appendBubble(m.content, m.role === "user" ? "user" : "ai", false, null, m.role === "assistant" ? mKey : null);
@@ -1341,6 +1374,7 @@
     };
     r.readAsDataURL(file);
   };
+
   async function extractDocxFromBuffer(arrayBuffer) {
     const bytes = new Uint8Array(arrayBuffer);
     const view = new DataView(arrayBuffer);
@@ -1692,7 +1726,6 @@
       "trailer << /Size 6 /Root 1 0 R >>\nstartxref\n" + (365 + streamData.length) + "\n%%EOF";
     return new Blob([pdfStr], { type: "application/pdf" });
   }
-
   function sanitizePdfLine(line) {
     return String(line || "").replace(/<br\s*\/?>/gi, " | ").replace(/<[^>]+>/g, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, "").trim();
   }
@@ -1747,7 +1780,24 @@
     return changes;
   }
 
-  function appendRealPictureCard(queryLabel, bestImage, alternatives, scroll, msgKey) {
+  function extractPictureSubject(rawText) {
+    let q = String(rawText || "").trim();
+    q = q
+      .replace(/^(please\s+)?(can\s+you\s+)?(kindly\s+)?(fetch|show|find|get|give|send|search|look\s+for|bring)\s+(me\s+)?/i, "")
+      .replace(/^(a|an|the|some|real|official|actual|high\s+quality|hd)\s+/i, "")
+      .replace(/^(pictures?|photos?|photographs?|images?|pics?|wallpapers?|logos?|emblems?|crests?|badges?|coat\s+of\s+arms|seals?|chithunzi)\s+(of|for|about|showing)?\s*/i, "")
+      .replace(/^(a|an|the)\s+/i, "")
+      .replace(/[?.!]+$/g, "")
+      .trim();
+    return q.slice(0, 100).trim();
+  }
+
+  function isLiveSearchQuery(text) {
+    const lower = String(text || "").toLowerCase();
+    return /\b(latest|today|todays|today's|news|price|prices|cost|current|currently|search|who\s+won|exchange\s+rate|score|scores|weather|update|updates|happening|right\s+now|2026)\b/i.test(lower);
+  }
+
+  function appendImageSearchGrid(queryLabel, images, scroll, msgKey) {
     if (scroll === undefined) scroll = true;
     const hero = chatBox.querySelector(".welcome-hero");
     if (hero) hero.remove();
@@ -1757,86 +1807,77 @@
     const b = document.createElement("div");
     b.className = "msg";
 
-    const titleDiv = document.createElement("div");
-    titleDiv.style.cssText = "font-weight:800;font-size:0.9rem;color:#c4b5fd;margin-bottom:8px;";
-    titleDiv.textContent = "🖼️ " + (bestImage.title || queryLabel);
-    b.appendChild(titleDiv);
+    const validImages = (Array.isArray(images) ? images : []).filter(function (item) {
+      return item && (safeHttpUrl(item.url) || safeHttpUrl(item.largeUrl));
+    });
 
-    const mainImg = document.createElement("img");
-    mainImg.src = bestImage.dataUrl;
-    mainImg.alt = bestImage.title || queryLabel;
-    mainImg.title = "Click to zoom";
-    mainImg.className = "zoomable-chat-img";
-    mainImg.style.cssText = "max-width:100%;width:320px;max-height:320px;object-fit:contain;background:#0b0b14;border:1px solid rgba(139,92,246,0.28);border-radius:12px;display:block;margin-bottom:8px;padding:6px;";
-    mainImg.onclick = function () { openImageZoom(mainImg.src); };
-    b.appendChild(mainImg);
-
-    const metaLine = document.createElement("div");
-    metaLine.style.cssText = "font-size:0.75rem;color:#94a3b8;margin-bottom:6px;";
-    const dimTxt = (bestImage.width && bestImage.height) ? (" · " + bestImage.width + "×" + bestImage.height) : "";
-    metaLine.textContent = "Verified source" + dimTxt;
-    b.appendChild(metaLine);
-
-    const btnRow = document.createElement("div");
-    btnRow.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;";
-
-    const dlBtn = document.createElement("a");
-    const ext = bestImage.mime === "image/svg+xml" ? "svg" : (bestImage.mime === "image/webp" ? "webp" : (bestImage.mime === "image/jpeg" ? "jpg" : "png"));
-    const safeName = String(queryLabel || "Yaza_Picture").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 36);
-    dlBtn.href = bestImage.dataUrl;
-    dlBtn.download = safeName + "." + ext;
-    dlBtn.className = "img-dl-btn";
-    dlBtn.style.marginTop = "0";
-    dlBtn.textContent = "⬇ Download";
-    btnRow.appendChild(dlBtn);
-
-    const zoomBtn = document.createElement("button");
-    zoomBtn.type = "button";
-    zoomBtn.className = "action-btn";
-    zoomBtn.textContent = "🔍 Zoom";
-    zoomBtn.onclick = function () { openImageZoom(mainImg.src); };
-    btnRow.appendChild(zoomBtn);
-
-    if (bestImage.sourcePage && /^https?:\/\//i.test(bestImage.sourcePage)) {
-      const srcLink = document.createElement("a");
-      srcLink.href = bestImage.sourcePage;
-      srcLink.target = "_blank";
-      srcLink.rel = "noopener noreferrer";
-      srcLink.className = "action-btn";
-      srcLink.textContent = "🌐 Source";
-      btnRow.appendChild(srcLink);
-    }
-    b.appendChild(btnRow);
-
-    if (Array.isArray(alternatives) && alternatives.length) {
-      const altHeader = document.createElement("div");
-      altHeader.style.cssText = "font-size:0.76rem;color:#a1a1aa;margin-top:10px;margin-bottom:5px;font-weight:700;";
-      altHeader.textContent = "Alternative verified matches (click to switch):";
-      b.appendChild(altHeader);
-
-      const altStrip = document.createElement("div");
-      altStrip.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
-      alternatives.slice(0, 3).forEach(function (alt) {
-        if (!alt || !alt.dataUrl) return;
-        const thumb = document.createElement("img");
-        thumb.src = alt.dataUrl;
-        thumb.alt = alt.title || "Alternative";
-        thumb.title = alt.title || "Click to select";
-        thumb.style.cssText = "width:68px;height:68px;object-fit:contain;background:#0b0b14;border:1px solid rgba(139,92,246,0.3);border-radius:8px;padding:4px;cursor:pointer;";
-        thumb.onclick = function () {
-          mainImg.src = alt.dataUrl;
-          titleDiv.textContent = "🖼️ " + (alt.title || queryLabel);
-          dlBtn.href = alt.dataUrl;
-        };
-        altStrip.appendChild(thumb);
-      });
-      b.appendChild(altStrip);
+    if (!validImages.length) {
+      const emptyTxt = document.createElement("p");
+      emptyTxt.textContent = "No matching pictures found for \"" + queryLabel + "\".";
+      b.appendChild(emptyTxt);
+      row.appendChild(b);
+      if (msgKey) row.appendChild(createMetaFeedbackBar(msgKey, emptyTxt.textContent));
+      chatBox.appendChild(row);
+      if (scroll) scrollToElementTop(row);
+      return;
     }
 
+    const header = document.createElement("div");
+    header.style.cssText = "font-weight:700;font-size:0.88rem;color:#c4b5fd;margin-bottom:8px;";
+    header.textContent = "Pictures for: " + queryLabel;
+    b.appendChild(header);
+
+    const grid = document.createElement("div");
+    grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;";
+
+    validImages.forEach(function (item) {
+      const thumbUrl = safeHttpUrl(item.url) || safeHttpUrl(item.largeUrl);
+      const fullUrl = safeHttpUrl(item.largeUrl) || thumbUrl;
+      const pageUrl = safeHttpUrl(item.sourceUrl) || "https://pixabay.com";
+      const photographerName = String(item.photographer || "Pixabay Creator");
+      const altText = String(item.alt || queryLabel);
+
+      const card = document.createElement("div");
+      card.style.cssText = "background:rgba(15,23,42,0.75);border:1px solid rgba(139,92,246,0.28);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;";
+
+      const linkWrap = document.createElement("a");
+      linkWrap.href = fullUrl;
+      linkWrap.target = "_blank";
+      linkWrap.rel = "noopener noreferrer";
+      linkWrap.title = "Open full image";
+      linkWrap.style.cssText = "display:block;line-height:0;";
+
+      const img = document.createElement("img");
+      img.src = thumbUrl;
+      img.alt = altText;
+      img.loading = "lazy";
+      img.style.cssText = "width:100%;height:135px;object-fit:cover;display:block;cursor:pointer;";
+      linkWrap.appendChild(img);
+      card.appendChild(linkWrap);
+
+      const credit = document.createElement("div");
+      credit.style.cssText = "padding:5px 7px;font-size:11px;color:#94a3b8;line-height:1.3;";
+      credit.appendChild(document.createTextNode("Photo by " + photographerName + " on "));
+
+      const pixLink = document.createElement("a");
+      pixLink.href = pageUrl;
+      pixLink.target = "_blank";
+      pixLink.rel = "noopener noreferrer";
+      pixLink.textContent = "Pixabay";
+      pixLink.style.cssText = "color:#a78bfa;text-decoration:underline;";
+      credit.appendChild(pixLink);
+
+      card.appendChild(credit);
+      grid.appendChild(card);
+    });
+
+    b.appendChild(grid);
     row.appendChild(b);
+
     if (msgKey) {
-      row.appendChild(createMetaFeedbackBar(msgKey, "Real picture: " + queryLabel));
+      row.appendChild(createMetaFeedbackBar(msgKey, "Pictures for: " + queryLabel));
     }
+
     chatBox.appendChild(row);
     if (scroll) scrollToElementTop(row);
   }
@@ -1849,12 +1890,11 @@
     const activeDoc = hasNewFile ? pendingFile : (session && session.docContext);
 
     const isShortFollowUp = /^(why|why\??|ok|okay|continue|go on|explain|explain that|what changed|how|elaborate|more|yes|please continue)[?.!]*$/i.test(lower);
-    if (isShortFollowUp && !hasNewImage && !hasNewFile) return { mode: "CHAT", isFollowUp: true };
+    if (isShortFollowUp && !hasNewImage && !hasNewFile) return { mode: "CHAT", isFollowUp: true, needsLiveSearch: false };
 
     const editVerbs = /\b(edit|fix|improve|enhance|rewrite|revise|format|polish|correct|update|change|remove|add|replace|make\s+it|turn|brighten|colour|color|background)\b/i;
-    const realFetchVerbs = /\b(send|show|find|get|give|fetch|search|look\s+for|bring)\b/i;
-    const newArtVerbs = /\b(draw|generate|create|paint|sketch|design|render|produce|make)\b/i;
-    const imageNouns = /\b(picture|photo|photograph|image|portrait|drawing|logo|emblem|crest|badge|coat\s+of\s+arms|seal|poster|wallpaper|illustration|pic|chithunzi)\b/i;
+    const newArtVerbs = /\b(draw|generate|create|paint|sketch|design|render|produce)\b/i;
+    const pictureKeywords = /\b(picture|pictures|photo|photos|photograph|image|images|show\s+me|fetch|logo\s+of|wallpaper|wallpapers|pic|pics|chithunzi)\b/i;
     const docNouns = /\b(document|word|docx|pdf|report|letter|cv|resume|assignment|exam\s+paper|question\s+paper|handout|essay)\b/i;
     const docCreateVerbs = /\b(create|write|draft|generate|make|prepare|design|export|send)\b/i;
 
@@ -1873,31 +1913,20 @@
       return { mode: "CLARIFY", question: "Please attach the document or picture you would like me to edit first." };
     }
 
-    if (!hasNewImage && (
-      (realFetchVerbs.test(lower) && imageNouns.test(lower)) ||
-      (/\b(logo|emblem|crest|coat\s+of\s+arms|seal)\b/i.test(lower) && !/\b(design\s+a\s+new|create\s+a\s+custom|invent)\b/i.test(lower)) ||
-      /\b(real\s+picture|real\s+photo|actual\s+photo|official\s+logo)\b/i.test(lower)
-    )) {
-      const isLogo = /\b(logo|emblem|crest|badge|coat\s+of\s+arms|seal)\b/i.test(lower);
-      const cleanedQuery = clean
-        .replace(/^(please\s+)?(can\s+you\s+)?(send|show|find|get|give|fetch|search\s+for|look\s+for|bring)\s+(me\s+)?(a|an|the)?\s*/i, "")
-        .replace(/^(real|official|actual)\s+/i, "")
-        .replace(/^(picture|photo|photograph|image|pic|chithunzi)\s+(of|for|about)?\s*/i, "")
-        .trim();
-      if (!cleanedQuery || cleanedQuery.length < 2) {
-        return { mode: "CLARIFY", question: "What person, place, object, or organization would you like a real picture or logo of?" };
-      }
-      return { mode: "SEND_REAL_PICTURE", query: cleanedQuery, kind: isLogo ? "logo" : "photo" };
-    }
-
     if (lower.startsWith("/imagine ")) return { mode: "GENERATE_PICTURE", prompt: clean.slice(9).trim() };
-    if (newArtVerbs.test(lower) && imageNouns.test(lower) && !hasNewImage) {
-      const promptPart = clean
-        .replace(/^(please\s+)?(can\s+you\s+)?(create|draw|generate|make|paint|sketch|design|render|produce)\s+(me\s+)?(a|an|the)?\s*/i, "")
-        .replace(/^(picture|photo|image|portrait|drawing|logo|emblem|crest|poster|wallpaper|illustration|pic)\s+(of|for|about)?\s*/i, "")
-        .trim();
+
+    if (!hasNewImage && newArtVerbs.test(lower) && /\b(drawing|painting|sketch|illustration)\b/i.test(lower)) {
+      const promptPart = extractPictureSubject(clean);
       if (!promptPart || promptPart.length < 2) return { mode: "CLARIFY", question: "What subject or scene would you like me to draw?" };
       return { mode: "GENERATE_PICTURE", prompt: promptPart };
+    }
+
+    if (!hasNewImage && pictureKeywords.test(lower) && !docNouns.test(lower)) {
+      const subject = extractPictureSubject(clean);
+      if (!subject || subject.length < 2) {
+        return { mode: "CLARIFY", question: "What subject would you like pictures of?" };
+      }
+      return { mode: "IMAGE_SEARCH", query: subject };
     }
 
     if (docCreateVerbs.test(lower) && docNouns.test(lower) && /\b(word|docx|pdf|downloadable|file|a4)\b/i.test(lower)) {
@@ -1905,7 +1934,7 @@
       return { mode: "DOC_CREATE", format: isPdf ? "pdf" : "docx", instInfo: extractInstitutionInfo(clean), rawRequest: clean };
     }
 
-    return { mode: "CHAT", isFollowUp: false };
+    return { mode: "CHAT", isFollowUp: false, needsLiveSearch: !hasNewImage && !hasNewFile && isLiveSearchQuery(clean) };
   }
 
   chatForm.onsubmit = async function (e) {
@@ -1939,38 +1968,53 @@
       return;
     }
 
-    if (route.mode === "SEND_REAL_PICTURE") {
+    if (route.mode === "IMAGE_SEARCH") {
       if (!isUnlimitedUser()) incrementUsedCount();
       appendBubble(text, "user");
       s.messages.push({ role: "user", content: text });
       saveSessions();
       userInput.value = "";
       autoResizeInput();
-      sendBtn.disabled = true;
 
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        const offlineMsg = "No internet connection. Check your network.";
+        const newIdx = s.messages.length;
+        appendBubble(offlineMsg, "ai", true, null, s.id + "_" + newIdx);
+        s.messages.push({ role: "assistant", content: offlineMsg });
+        saveSessions();
+        return;
+      }
+
+      sendBtn.disabled = true;
       const pending = createThreeDotsBubble();
       try {
-        const token = await getValidIdToken();
         const res = await fetch("/.netlify/functions/image-search", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-          body: JSON.stringify({ query: route.query, kind: route.kind })
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: route.query })
         });
-        const data = await res.json();
-        if (data.found && data.bestImage && data.bestImage.dataUrl) {
-          s.activeImageBase64 = data.bestImage.dataUrl;
-          s.lastJobSummary = "Fetched verified real picture for \"" + route.query + "\".";
-          pending.row.remove();
-          const newIdx = s.messages.length;
-          const mKey = s.id + "_" + newIdx;
-          appendRealPictureCard(route.query, data.bestImage, data.alternatives || [], true, mKey);
-          s.messages.push({ role: "assistant", content: data.bestImage.title || route.query, imageUrl: data.bestImage.dataUrl });
-          saveSessions();
-        } else {
-          pending.bubble.textContent = data.message || ("Could not find a verified real picture for \"" + route.query + "\".");
+        if (!res.ok) {
+          pending.bubble.textContent = "Search is busy, please try again.";
+          return;
         }
+        const data = await res.json();
+        const imgs = Array.isArray(data && data.images) ? data.images : [];
+        pending.row.remove();
+        const newIdx = s.messages.length;
+        const mKey = s.id + "_" + newIdx;
+        appendImageSearchGrid(route.query, imgs, true, mKey);
+        s.lastJobSummary = "Searched pictures for \"" + route.query + "\".";
+        s.messages.push({
+          role: "assistant",
+          content: imgs.length ? ("Pictures for: " + route.query) : ("No matching pictures found for \"" + route.query + "\"."),
+          searchQuery: route.query,
+          searchImages: imgs
+        });
+        saveSessions();
       } catch (err) {
-        pending.bubble.textContent = "Could not complete the picture search right now. Please try again.";
+        pending.bubble.textContent = (typeof navigator !== "undefined" && navigator.onLine === false)
+          ? "No internet connection. Check your network."
+          : "Search is busy, please try again.";
       } finally {
         sendBtn.disabled = false;
         userInput.focus();
@@ -2092,15 +2136,35 @@
         const b = document.createElement("div");
         b.className = "msg";
 
-        const changesHtml = changesList.map(function (c) {
-          return "<li>" + c.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</li>";
-        }).join("");
+        const titleStrong = document.createElement("strong");
+        titleStrong.textContent = "✅ Edited Document Ready: " + outFileName;
+        b.appendChild(titleStrong);
 
-        b.innerHTML =
-          "<strong>✅ Edited Document Ready: " + outFileName.replace(/</g, "&lt;") + "</strong>" +
-          "<p style='font-size:0.8rem;color:#94a3b8;margin-top:6px;'>Original text, headings, tables, names, dates, and numbers were preserved.</p>" +
-          "<div style='margin-top:8px;'><strong>Changes made:</strong><ul>" + changesHtml + "</ul></div>" +
-          "<a href='" + downloadUrl + "' download='" + outFileName + "' class='img-dl-btn'>⬇ Download " + outFileName + "</a>";
+        const noteP = document.createElement("p");
+        noteP.style.cssText = "font-size:0.8rem;color:#94a3b8;margin-top:6px;";
+        noteP.textContent = "Original text, headings, tables, names, dates, and numbers were preserved.";
+        b.appendChild(noteP);
+
+        const changesWrap = document.createElement("div");
+        changesWrap.style.marginTop = "8px";
+        const changesTitle = document.createElement("strong");
+        changesTitle.textContent = "Changes made:";
+        changesWrap.appendChild(changesTitle);
+        const ul = document.createElement("ul");
+        changesList.forEach(function (c) {
+          const li = document.createElement("li");
+          li.textContent = c;
+          ul.appendChild(li);
+        });
+        changesWrap.appendChild(ul);
+        b.appendChild(changesWrap);
+
+        const dlA = document.createElement("a");
+        dlA.href = downloadUrl;
+        dlA.download = outFileName;
+        dlA.className = "img-dl-btn";
+        dlA.textContent = "⬇ Download " + outFileName;
+        b.appendChild(dlA);
 
         row.appendChild(b);
         const newIdx = s.messages.length;
@@ -2170,10 +2234,23 @@
         row.className = "msg-row ai";
         const b = document.createElement("div");
         b.className = "msg";
-        b.innerHTML =
-          "<strong>📄 " + cleanTitle.replace(/</g, "&lt;") + "</strong>" +
-          "<p style='margin-top:6px;color:#cbd5e1;'>Your " + route.format.toUpperCase() + " document is ready.</p>" +
-          "<a href='" + downloadUrl + "' download='" + outFileName + "' class='img-dl-btn'>⬇ Download " + outFileName + "</a>";
+
+        const titleStrong = document.createElement("strong");
+        titleStrong.textContent = "📄 " + cleanTitle;
+        b.appendChild(titleStrong);
+
+        const readyP = document.createElement("p");
+        readyP.style.cssText = "margin-top:6px;color:#cbd5e1;";
+        readyP.textContent = "Your " + route.format.toUpperCase() + " document is ready.";
+        b.appendChild(readyP);
+
+        const dlA = document.createElement("a");
+        dlA.href = downloadUrl;
+        dlA.download = outFileName;
+        dlA.className = "img-dl-btn";
+        dlA.textContent = "⬇ Download " + outFileName;
+        b.appendChild(dlA);
+
         row.appendChild(b);
         const newIdx = s.messages.length;
         row.appendChild(createMetaFeedbackBar(s.id + "_" + newIdx, cleanTitle + "\n\n" + docContent));
@@ -2253,15 +2330,66 @@
     saveSessions();
     userInput.value = "";
     autoResizeInput();
+
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      const offlineMsg = "No internet connection. Check your network.";
+      const newIdx = s.messages.length;
+      appendBubble(offlineMsg, "ai", true, null, s.id + "_" + newIdx);
+      s.messages.push({ role: "assistant", content: offlineMsg });
+      saveSessions();
+      return;
+    }
+
     sendBtn.disabled = true;
 
     const pending = createThreeDotsBubble();
     const FRIENDLY_BUSY_MSG = "Yaza is busy right now. Please try again in a few seconds.";
     const useStreaming = !imgSend;
 
+    let liveSearchContext = "";
+    if (route.needsLiveSearch) {
+      try {
+        const searchRes = await fetch("/.netlify/functions/web-search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: aiPromptText.slice(0, 400) })
+        });
+        if (!searchRes.ok) {
+          pending.bubble.textContent = "Search is busy, please try again.";
+          sendBtn.disabled = false;
+          userInput.focus();
+          return;
+        }
+        const searchData = await searchRes.json();
+        const webResults = Array.isArray(searchData && searchData.results) ? searchData.results : [];
+        if (webResults.length) {
+          const formattedSources = webResults.map(function (item, idx) {
+            return "[" + (idx + 1) + "] " + String(item.title || item.url) + "\nURL: " + String(item.url) + "\nSnippet: " + String(item.content || "");
+          }).join("\n\n");
+          liveSearchContext =
+            "[LIVE WEB SEARCH RESULTS]\n" +
+            "Answer the user's question using ONLY these live search results for current facts, prices, dates, or events. " +
+            "Do not guess or invent facts outside these results. At the end of your answer, list the source links clearly.\n\n" +
+            formattedSources;
+        } else {
+          liveSearchContext =
+            "[LIVE WEB SEARCH RESULTS]\n" +
+            "No live web results were returned for this query. Tell the user clearly that no live search results were found and do not guess current facts.";
+        }
+      } catch (searchErr) {
+        pending.bubble.textContent = (typeof navigator !== "undefined" && navigator.onLine === false)
+          ? "No internet connection. Check your network."
+          : "Search is busy, please try again.";
+        sendBtn.disabled = false;
+        userInput.focus();
+        return;
+      }
+    }
+
     const effectiveMemory = [
       userMemoryNotes || "",
-      s.lastJobSummary ? ("[PREVIOUS JOB IN THIS CHAT]\n" + s.lastJobSummary) : ""
+      s.lastJobSummary ? ("[PREVIOUS JOB IN THIS CHAT]\n" + s.lastJobSummary) : "",
+      liveSearchContext
     ].filter(Boolean).join("\n\n");
 
     try {
@@ -2375,7 +2503,9 @@
       saveSessions();
       scrollToElementTop(pending.row);
     } catch (err) {
-      pending.bubble.textContent = FRIENDLY_BUSY_MSG;
+      pending.bubble.textContent = (typeof navigator !== "undefined" && navigator.onLine === false)
+        ? "No internet connection. Check your network."
+        : FRIENDLY_BUSY_MSG;
     } finally {
       sendBtn.disabled = false;
       userInput.focus();

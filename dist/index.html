@@ -36,8 +36,9 @@
     .new-chat-btn:hover { transform: translateY(-1px); }
     .memory-btn { width: 100%; background: rgba(139, 92, 246, 0.08); color: #f4f4f5; border: 1px solid rgba(139, 92, 246, 0.22); padding: 8px 11px; border-radius: 10px; font-weight: 600; font-size: 0.82rem; cursor: pointer; text-align: left; }
     .memory-btn:hover { background: rgba(139, 92, 246, 0.18); }
-    .upgrade-btn { width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%); color: #ffffff; border: none; padding: 10px 12px; border-radius: 12px; font-weight: 800; font-size: 0.85rem; cursor: pointer; text-align: center; box-shadow: 0 4px 16px rgba(236, 72, 153, 0.3); }
-    .upgrade-btn:hover { opacity: 0.92; }
+    .bottom-upgrade-wrap { max-width: 900px; width: 100%; margin: 6px auto 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .bottom-upgrade-btn { background: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%); color: #ffffff; border: none; padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.78rem; cursor: pointer; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35); }
+    .bottom-upgrade-btn:hover { opacity: 0.92; }
     .close-sidebar-btn { display: none; width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.1); border: none; color: #ffffff; font-size: 1rem; cursor: pointer; align-items: center; justify-content: center; }
     .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
     .history-item { padding: 8px 11px; border-radius: 10px; font-size: 0.86rem; color: #cbd5e1; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
@@ -54,26 +55,48 @@
     .chat-menu button:hover { background: rgba(139, 92, 246, 0.2); }
     .chat-menu button.danger { color: #f87171; }
     .main { flex: 1; display: flex; flex-direction: column; height: 100%; min-width: 0; overflow: hidden; }
-    .announcement-bar { background: linear-gradient(90deg, #6366f1, #8b5cf6); color: #ffffff; font-weight: 700; font-size: 0.8rem; text-align: center; padding: 5px 10px; display: none; flex-shrink: 0; }
+    .announcement-bar { background: linear-gradient(90deg, #d97706, #db2777); color: #ffffff; font-weight: 700; font-size: 0.8rem; text-align: center; padding: 6px 12px; display: none; flex-shrink: 0; cursor: pointer; }
     header { padding: 12px 20px; background: rgba(10, 10, 16, 0.78); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(139, 92, 246, 0.16); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
     .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
     .menu-toggle { display: none; background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.25); color: #ffffff; font-size: 1.15rem; width: 34px; height: 34px; border-radius: 9px; cursor: pointer; align-items: center; justify-content: center; }
-    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; background: linear-gradient(90deg, #ffffff 0%, #c4b5fd 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; background: linear-gradient(90deg, #ffffff 0%, #c4b5fd 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .logo-wrap { width: 29px; height: 29px; border-radius: 8px; background: #000000; border: 1.5px solid rgba(139, 92, 246, 0.5); display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .plan-pill { font-size: 0.74rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(139, 92, 246, 0.35); color: #c4b5fd; background: rgba(139, 92, 246, 0.12); cursor: pointer; display: none; }
     .workspace { flex: 1; display: flex; overflow: hidden; min-height: 0; }
     .chat-pane { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
-    .chat-container { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; max-width: 900px; width: 100%; margin: 0 auto; min-height: 0; }
+    .chat-container { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; max-width: 900px; width: 100%; margin: 0 auto; min-height: 0; }
     .welcome-hero { margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 16px; gap: 10px; max-width: 560px; }
-    .welcome-hero h1 { font-size: 1.85rem; font-weight: 800; background: linear-gradient(90deg, #ffffff 0%, #c4b5fd 50%, #f472b6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .welcome-hero h1 { font-size: 1.85rem; font-weight: 800; background: linear-gradient(90deg, #ffffff 0%, #c4b5fd 50%, #f472b6 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .welcome-hero p { color: #94a3b8; font-size: 0.96rem; line-height: 1.6; }
-    .msg-row { display: flex; flex-direction: column; max-width: 100%; }
+
+    .msg-row { display: flex; flex-direction: column; max-width: 100%; min-width: 0; }
     .msg-row.user { align-self: flex-end; align-items: flex-end; max-width: 78%; }
-    .msg-row.ai { align-self: flex-start; align-items: flex-start; max-width: 92%; width: fit-content; }
-    .msg { padding: 13px 17px; border-radius: 17px; line-height: 1.6; font-size: 0.95rem; word-wrap: break-word; }
+    .msg-row.ai { align-self: flex-start; align-items: flex-start; max-width: 88%; width: auto; }
+    .msg { max-width: 100%; min-width: 0; padding: 13px 17px; border-radius: 17px; line-height: 1.62; font-size: 0.95rem; overflow-wrap: anywhere; word-wrap: break-word; word-break: break-word; white-space: normal; }
     .msg-row.user .msg { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #ffffff; font-weight: 500; padding: 10px 16px; border-bottom-right-radius: 4px; white-space: pre-wrap; box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35); }
     .msg-row.ai .msg { background: var(--card); color: #f1f5f9; border: 1px solid rgba(139, 92, 246, 0.2); border-bottom-left-radius: 4px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+    .msg * { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+
+    .yaza-typing-dots { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 2px 4px; }
+    .yaza-typing-dots span { width: 8px; height: 8px; border-radius: 50%; background: #c4b5fd; display: inline-block; animation: yazaDotBounce 1.2s infinite ease-in-out; }
+    .yaza-typing-dots span:nth-child(1) { animation-delay: 0s; }
+    .yaza-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .yaza-typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes yazaDotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-6px); opacity: 1; }
+    }
+    .stream-plain { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
+    .stream-partial-note { margin-top: 8px; font-size: 0.78rem; color: #fbbf24; border-top: 1px solid rgba(251, 191, 36, 0.22); padding-top: 6px; }
+    .before-after-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .before-after-card { background: #12121e; border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 10px; padding: 8px; text-align: center; }
+    .before-after-card span { display: block; font-size: 0.75rem; color: #c4b5fd; font-weight: 700; margin-bottom: 6px; }
+    .before-after-card img { width: 100%; max-width: 260px; border-radius: 8px; display: block; margin: 0 auto; cursor: zoom-in; }
+    .zoomable-chat-img { cursor: zoom-in; transition: transform 0.15s ease; }
+    .zoomable-chat-img:hover { transform: scale(1.01); }
+
     .msg h1, .msg h2, .msg h3, .msg h4 { color: #ffffff; margin: 10px 0 5px; font-weight: 700; line-height: 1.3; }
     .msg h1:first-child, .msg h2:first-child, .msg h3:first-child, .msg h4:first-child { margin-top: 0; }
     .msg h2 { font-size: 1.08rem; color: #e0e7ff; }
@@ -85,19 +108,13 @@
     .msg strong { color: #ffffff; font-weight: 800; }
     .msg hr { border: none; border-top: 1px solid rgba(139, 92, 246, 0.2); margin: 10px 0; }
     .table-wrap { width: 100%; overflow-x: auto; margin: 10px 0; border-radius: 10px; border: 1px solid rgba(139, 92, 246, 0.25); }
-    .msg table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
-    .msg th { background: #181828; color: #ffffff; font-weight: 700; padding: 7px 10px; border-bottom: 1px solid rgba(139, 92, 246, 0.25); }
-    .msg td { padding: 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); vertical-align: top; }
-    .code-wrap { margin: 10px 0; border-radius: 11px; border: 1px solid rgba(139, 92, 246, 0.25); overflow: hidden; background: #090910; }
-    .code-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: #161624; border-bottom: 1px solid rgba(139, 92, 246, 0.18); font-size: 0.72rem; color: #c4b5fd; font-weight: 700; letter-spacing: 0.5px; }
-    .code-copy-btn { background: #ffffff; border: none; color: #000000; padding: 2px 9px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
-    .code-copy-btn:hover { background: #e4e4e7; }
-    .code-wrap pre { margin: 0; border: none; border-radius: 0; background: transparent; padding: 11px 13px; overflow-x: auto; }
-    .msg pre { background: #090910; border: 1px solid rgba(139, 92, 246, 0.22); padding: 11px 13px; border-radius: 10px; overflow-x: auto; margin: 9px 0; }
-    .msg code { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.84rem; color: #e0e7ff; }
+    .msg table, .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; }
+    .msg th, .cmp-table th { background: #181828; color: #ffffff; font-weight: 700; padding: 7px 10px; border-bottom: 1px solid rgba(139, 92, 246, 0.25); }
+    .msg td, .cmp-table td { padding: 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); vertical-align: top; }
+    .msg pre { background: #090910; border: 1px solid rgba(139, 92, 246, 0.22); padding: 11px 13px; border-radius: 10px; overflow-x: auto; white-space: pre-wrap; margin: 9px 0; max-width: 100%; }
+    .msg code { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.84rem; color: #e0e7ff; white-space: pre-wrap; }
     .msg :not(pre) > code { background: rgba(139, 92, 246, 0.18); padding: 1px 6px; border-radius: 5px; color: #ffffff; }
-    .msg img.gen-img, .msg img.user-upload { max-width: 100%; width: 340px; background: #08080e; border-radius: 12px; margin-top: 8px; display: block; border: 1px solid rgba(139, 92, 246, 0.35); box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
-    .img-dl-btn { display: inline-block; margin-top: 9px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: #ffffff; padding: 6px 13px; border-radius: 8px; font-weight: 700; font-size: 0.78rem; text-decoration: none; }
+    .img-dl-btn { display: inline-block; margin-top: 9px; margin-right: 8px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: #ffffff; padding: 6px 13px; border-radius: 8px; font-weight: 700; font-size: 0.78rem; text-decoration: none; border: none; cursor: pointer; }
     .img-dl-btn:hover { opacity: 0.92; }
     .meta-bar { display: flex; align-items: center; gap: 5px; margin-top: 6px; padding-left: 2px; flex-wrap: wrap; }
     .meta-icon-btn { background: transparent; border: none; color: #8e8e93; font-size: 0.86rem; cursor: pointer; padding: 3px 6px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease; filter: grayscale(100%); opacity: 0.78; }
@@ -112,41 +129,42 @@
     .preview-header { padding: 8px 12px; background: #141422; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; color: #ffffff; }
     .preview-pane iframe { flex: 1; border: none; background: #ffffff; width: 100%; }
     .console-out { flex: 1; padding: 12px; background: #090910; color: #ffffff; font-family: "Cascadia Code", Consolas, monospace; font-size: 0.84rem; white-space: pre-wrap; overflow-y: auto; display: none; }
-    .input-area { padding: 10px 20px 15px; background: transparent; flex-shrink: 0; }
-    .file-badge { max-width: 900px; width: 100%; margin: 0 auto 6px; font-size: 0.78rem; color: #c4b5fd; display: none; }
-    .input-box { max-width: 900px; width: 100%; margin: 0 auto; display: flex; gap: 6px; align-items: center; background: rgba(20, 20, 32, 0.92); border: 1px solid rgba(139, 92, 246, 0.3); padding: 7px 10px; border-radius: 18px; box-shadow: 0 10px 32px rgba(0,0,0,0.5); }
+    .input-area { padding: 10px 20px 12px; background: transparent; flex-shrink: 0; }
+    .file-badge { max-width: 900px; width: 100%; margin: 0 auto 6px; font-size: 0.78rem; color: #c4b5fd; display: none; align-items: center; gap: 8px; }
+    .input-box { max-width: 900px; width: 100%; margin: 0 auto; display: flex; gap: 6px; align-items: flex-end; background: rgba(20, 20, 32, 0.92); border: 1px solid rgba(139, 92, 246, 0.3); padding: 7px 10px; border-radius: 18px; box-shadow: 0 10px 32px rgba(0,0,0,0.5); }
     .input-box:focus-within { border-color: #8b5cf6; box-shadow: 0 10px 34px rgba(139, 92, 246, 0.22); }
     .icon-btn { width: 33px; height: 33px; border-radius: 10px; background: rgba(139, 92, 246, 0.14); border: 1px solid rgba(139, 92, 246, 0.22); color: #ffffff; font-size: 1.05rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .icon-btn:hover { background: #8b5cf6; color: #ffffff; }
-    .mic-btn { background: transparent; border: none; color: #d4d4d8; font-size: 1.05rem; cursor: pointer; padding: 5px; border-radius: 50%; flex-shrink: 0; }
+    .mic-btn { background: transparent; border: none; color: #d4d4d8; font-size: 1.05rem; cursor: pointer; padding: 6px; border-radius: 50%; flex-shrink: 0; }
     .mic-btn:hover { color: #ffffff; }
     .mic-btn.recording { color: #ef4444; }
-    input[type="text"] { flex: 1; background: transparent; border: none; color: #ffffff; font-size: 15px; outline: none; padding: 4px 6px; min-width: 0; }
+    textarea#userInput { flex: 1; background: transparent; border: none; color: #ffffff; font-family: inherit; font-size: 15px; line-height: 1.45; outline: none; padding: 5px 6px; min-width: 0; resize: none; max-height: 150px; overflow-y: auto; }
     button.send-btn { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: #ffffff; border: none; padding: 8px 16px; border-radius: 12px; font-size: 0.88rem; font-weight: 700; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35); }
     button.send-btn:hover { opacity: 0.93; }
     button.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .cam-modal, .mem-modal, .pay-modal { position: fixed; inset: 0; background: rgba(4,4,10,0.92); backdrop-filter: blur(10px); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; overflow-y: auto; }
-    .cam-modal.open, .mem-modal.open, .pay-modal.open { display: flex; }
+    .cam-modal, .mem-modal, .pay-modal, .receipt-modal, .zoom-modal { position: fixed; inset: 0; background: rgba(4,4,10,0.94); backdrop-filter: blur(10px); z-index: 250; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; overflow: auto; }
+    .cam-modal.open, .mem-modal.open, .pay-modal.open, .receipt-modal.open, .zoom-modal.open { display: flex; }
+    .zoom-stage { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; overflow: auto; }
+    .zoom-stage img { max-width: 92vw; max-height: 80vh; border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.45); transition: transform 0.2s ease; cursor: zoom-in; }
     .cam-modal video { width: 100%; max-width: 480px; border-radius: 14px; border: 1.5px solid #8b5cf6; background: #000; }
-    .mem-card { width: 100%; max-width: 430px; background: #12121c; border: 1px solid rgba(139, 92, 246, 0.32); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-    .mem-card h3 { color: #ffffff; font-size: 1.05rem; }
+    .mem-card, .receipt-card { width: 100%; max-width: 440px; background: #12121c; border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .mem-card h3, .receipt-card h3 { color: #ffffff; font-size: 1.08rem; }
     .mem-card p { color: #a1a1aa; font-size: 0.82rem; }
     .mem-card textarea { width: 100%; min-height: 110px; background: #181826; border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 10px; color: #ffffff; padding: 10px; font-size: 0.9rem; outline: none; resize: vertical; }
-    .pay-card { width: 100%; max-width: 560px; background: #12121c; border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.85); }
+    .pay-card { width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; background: #12121c; border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.85); }
     .cycle-toggle { display: flex; background: #181826; border-radius: 10px; padding: 3px; border: 1px solid rgba(139, 92, 246, 0.25); align-self: center; }
     .cycle-btn { background: transparent; border: none; color: #a1a1aa; padding: 6px 15px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
     .cycle-btn.active { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: #ffffff; }
     .plans-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
-    .plan-box { background: #181826; border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+    .plan-box { background: #181826; border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 7px; }
     .plan-box.featured { border: 1.5px solid #8b5cf6; }
     .plan-box h4 { font-size: 1rem; color: #ffffff; }
-    .plan-price { font-size: 1.15rem; font-weight: 800; color: #c4b5fd; }
-    .plan-price span { font-size: 0.76rem; font-weight: 400; color: #a1a1aa; }
+    .plan-price { font-size: 1.32rem; font-weight: 900; color: #c4b5fd; }
+    .plan-price span { font-size: 0.78rem; font-weight: 500; color: #a1a1aa; }
     .plan-box ul { margin-left: 16px; font-size: 0.8rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-    .pay-methods { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid rgba(139, 92, 246, 0.22); padding-top: 10px; }
-    .local-box { background: #181826; border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 11px; padding: 11px; font-size: 0.82rem; color: #e4e4e7; display: none; flex-direction: column; gap: 8px; }
-    .local-box.open { display: flex; }
-    .cam-controls { display: flex; gap: 8px; justify-content: flex-end; }
+    .pay-methods { display: flex; flex-direction: column; gap: 9px; border-top: 1px solid rgba(139, 92, 246, 0.22); padding-top: 10px; }
+    .local-box { background: #181826; border: 1px solid rgba(139, 92, 246, 0.28); border-radius: 12px; padding: 12px; font-size: 0.83rem; color: #e4e4e7; display: flex; flex-direction: column; gap: 8px; }
+    .cam-controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     @media (max-width: 760px) {
       .sidebar { position: fixed; inset: 0 auto 0 0; width: 260px; max-width: 82vw; transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: 12px 0 35px rgba(0,0,0,0.95); }
       .sidebar.open { transform: translateX(0); }
@@ -154,7 +172,7 @@
       .menu-toggle { display: flex; }
       .chat-container { padding: 14px 12px; }
       .msg-row.user, .msg-row.ai { max-width: 94%; }
-      .plans-grid { grid-template-columns: 1fr; }
+      .plans-grid, .before-after-grid { grid-template-columns: 1fr; }
       .input-area { padding: 8px 10px calc(50px + env(safe-area-inset-bottom)); }
       .preview-pane { position: fixed; inset: 0; width: 100%; z-index: 40; }
     }
@@ -185,23 +203,40 @@
     </div>
     <button type="button" class="memory-btn" id="openMemoryBtn">🧠 Personal Memory & Notes</button>
     <div class="history-list" id="historyList"></div>
-    <button type="button" class="upgrade-btn" id="openUpgradeBtn">⚡ Upgrade to Pro / Premier</button>
     <div class="user-footer">
       <span id="userLabel">Signed in</span>
       <button type="button" class="action-btn" id="logoutBtn">Sign Out</button>
     </div>
   </aside>
+
   <div class="chat-menu" id="chatMenu">
     <button id="menuRenameBtn">Rename</button>
     <button id="menuDeleteBtn" class="danger">Delete</button>
   </div>
+
+  <div class="zoom-modal" id="zoomModal">
+    <div class="zoom-stage" id="zoomStage">
+      <img id="zoomImg" src="" alt="Zoomed Picture" />
+    </div>
+    <div class="cam-controls">
+      <button type="button" class="action-btn" id="zoomOutBtn" style="padding:8px 14px;font-weight:700;">➖ Zoom Out</button>
+      <button type="button" class="action-btn" id="zoomResetBtn" style="padding:8px 14px;font-weight:700;">100%</button>
+      <button type="button" class="action-btn" id="zoomInBtn" style="padding:8px 14px;font-weight:700;">➕ Zoom In</button>
+      <a id="zoomDownloadBtn" href="#" download="Yaza_AI_Picture.png" class="send-btn" style="text-decoration:none;">⬇ Download</a>
+      <button type="button" class="action-btn" id="closeZoomBtn" style="padding:8px 14px;">Close ✕</button>
+    </div>
+  </div>
+
   <div class="cam-modal" id="camModal">
     <video id="camVideo" autoplay playsinline></video>
     <div class="cam-controls">
+      <button type="button" class="action-btn" id="flipCamBtn" style="padding:8px 14px;font-weight:700;color:#fff;">🔄 Flip Camera</button>
       <button type="button" class="send-btn" id="snapBtn">Capture Photo</button>
+      <button type="button" class="send-btn" id="recVidBtn" style="background:linear-gradient(135deg,#ef4444,#ec4899);">🎥 Record Video</button>
       <button type="button" class="action-btn" id="closeCamBtn" style="padding:8px 14px;">Cancel</button>
     </div>
   </div>
+
   <div class="mem-modal" id="memModal">
     <div class="mem-card">
       <h3>🧠 Yaza AI Knowledge Base</h3>
@@ -213,62 +248,139 @@
       </div>
     </div>
   </div>
+
+  <div class="receipt-modal" id="receiptModal">
+    <div class="receipt-card" id="receiptPrintArea">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>🧾 Yaza AI Official Receipt</h3>
+        <button type="button" class="action-btn" id="closeReceiptBtn">Close ✕</button>
+      </div>
+      <div style="background:#181826;border:1px solid rgba(139,92,246,0.3);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:7px;font-size:0.86rem;" id="receiptDetailsBox"></div>
+      <p style="font-size:0.78rem;color:#94a3b8;">You can take a screenshot of this receipt for your records.</p>
+    </div>
+  </div>
+
   <div class="pay-modal" id="payModal">
     <div class="pay-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="font-size:1.08rem;">⚡ Yaza AI Plans</h3>
-        <button type="button" class="action-btn" id="closePayBtn">Close ✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 style="font-size:1.1rem;">⚡ Upgrade Yaza AI</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="action-btn" id="langToggleBtn">🇲🇼 Chichewa</button>
+          <button type="button" class="action-btn" id="closePayBtn">Close ✕</button>
+        </div>
       </div>
+
       <div class="cycle-toggle">
         <button type="button" class="cycle-btn active" id="billMonthlyBtn">Monthly</button>
-        <button type="button" class="cycle-btn" id="billYearlyBtn">Yearly</button>
+        <button type="button" class="cycle-btn" id="billYearlyBtn">Yearly (Save 2 Months)</button>
       </div>
+
+      <div class="table-wrap" style="margin:0;">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Free</th>
+              <th>Pro (MWK 7,000)</th>
+              <th>Premier (MWK 15,000)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Chat Requests</td>
+              <td>50 requests</td>
+              <td>High monthly limit</td>
+              <td>Highest limit</td>
+            </tr>
+            <tr>
+              <td>Answer Speed</td>
+              <td>Basic speed</td>
+              <td>Priority faster answers</td>
+              <td>Fastest flagship AI</td>
+            </tr>
+            <tr>
+              <td>Word & PDF Studio</td>
+              <td>Limited</td>
+              <td>Full Word / PDF download</td>
+              <td>Long documents</td>
+            </tr>
+            <tr>
+              <td>Exam Mode & Voice</td>
+              <td>Limited</td>
+              <td>Full Exam Mode & Voice</td>
+              <td>Full Exam Mode & Voice</td>
+            </tr>
+            <tr>
+              <td>Images & Video</td>
+              <td>Limited</td>
+              <td>More HD image credits</td>
+              <td>Many image & video credits</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="plans-grid">
         <div class="plan-box">
           <h4>Yaza Pro</h4>
           <div class="plan-price" id="proPrice">MWK 7,000 <span>/ mo ($4)</span></div>
           <ul>
-            <li>Unlimited Chat & Picture Generation</li>
-            <li>HD Vision & Handwriting OCR</li>
-            <li>Personal Memory & Cloud Sync</li>
-            <li>Code & Live Web Search</li>
+            <li>Higher chat limit & priority faster answers</li>
+            <li>Full Word & PDF document download</li>
+            <li>Exam Mode & full voice</li>
+            <li>More HD image credits</li>
           </ul>
-          <button type="button" class="send-btn" id="selectProBtn" style="width:100%;">Choose Pro</button>
+          <button type="button" class="send-btn" id="selectProBtn" style="width:100%;">Upgrade to Pro</button>
         </div>
         <div class="plan-box featured">
           <h4>Yaza Premier</h4>
           <div class="plan-price" id="premierPrice">MWK 15,000 <span>/ mo ($9)</span></div>
           <ul>
-            <li>Everything in Yaza Pro</li>
-            <li>Priority Llama-3.3 70B & Llama-4 Maverick</li>
-            <li>Unlimited FLUX.1 Picture Creations</li>
-            <li>Early Access to New Features</li>
+            <li>Highest limit & fastest priority AI</li>
+            <li>Long documents & reports</li>
+            <li>Many HD image credits</li>
+            <li>Video credits & early access</li>
           </ul>
-          <button type="button" class="send-btn" id="selectPremierBtn" style="width:100%;">Choose Premier</button>
+          <button type="button" class="send-btn" id="selectPremierBtn" style="width:100%;">Upgrade to Premier</button>
         </div>
       </div>
+
       <div class="pay-methods" id="checkoutSection" style="display:none;">
-        <div style="font-weight:700;font-size:0.88rem;" id="selectedPlanSummary">Selected: Yaza Pro (Monthly)</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="send-btn" id="stripePayBtn" style="flex:1;">💳 Pay with Card (Stripe)</button>
-          <button type="button" class="action-btn" id="localPayToggleBtn" style="flex:1;padding:8px;font-weight:700;color:#fff;">🇲🇼 Local Mobile Money / Bank</button>
-        </div>
+        <div style="font-weight:800;font-size:0.92rem;color:#c4b5fd;" id="selectedPlanSummary">Selected: Yaza Pro — MWK 7,000 (Monthly)</div>
+
         <div class="local-box" id="localPayBox">
-          <div><strong>Malawi Local Payment Instructions:</strong></div>
-          <div>• <strong>Airtel Money / TNM Mpamba:</strong> Email <strong>promisebandeh217@gmail.com</strong> for the payment number, then paste your Transaction ID below.</div>
-          <select id="localProvider" class="auth-input" style="padding:7px 10px;font-size:0.85rem;">
-            <option value="Airtel Money">Airtel Money (MWK)</option>
-            <option value="TNM Mpamba">TNM Mpamba (MWK)</option>
-            <option value="National Bank of Malawi">National Bank of Malawi</option>
-            <option value="Standard Bank Malawi">Standard Bank Malawi</option>
+          <div id="payInstructionsBox">
+            <div><strong>How to Pay (Airtel Money / TNM Mpamba):</strong></div>
+            <div>1. Send <strong id="payExactAmount">MWK 7,000</strong> to one of our official numbers:</div>
+            <div style="margin-left:10px;">• <strong>Airtel Money:</strong> <span style="color:#c4b5fd;font-weight:800;">0992879788</span></div>
+            <div style="margin-left:10px;">• <strong>TNM Mpamba:</strong> <span style="color:#c4b5fd;font-weight:800;">0890803242</span></div>
+            <div>2. Keep your SMS <strong>Transaction ID</strong> and submit your proof below.</div>
+          </div>
+
+          <label style="font-size:0.78rem;color:#cbd5e1;">Network Used:</label>
+          <select id="localProvider" class="auth-input" style="padding:8px 10px;font-size:0.86rem;">
+            <option value="Airtel Money (0992879788)">Airtel Money — 0992879788</option>
+            <option value="TNM Mpamba (0890803242)">TNM Mpamba — 0890803242</option>
           </select>
-          <input type="text" id="localTxRef" class="auth-input" style="padding:7px 10px;font-size:0.85rem;" placeholder="Enter Transaction ID / Reference" />
-          <button type="button" class="send-btn" id="confirmLocalPayBtn">Activate Subscription</button>
+
+          <label style="font-size:0.78rem;color:#cbd5e1;">Phone Number Used to Pay:</label>
+          <input type="tel" id="localPayerPhone" class="auth-input" style="padding:8px 10px;font-size:0.86rem;" placeholder="e.g. 099XXXXXXX or 088XXXXXXX" required />
+
+          <label style="font-size:0.78rem;color:#cbd5e1;">Transaction ID:</label>
+          <input type="text" id="localTxRef" class="auth-input" style="padding:8px 10px;font-size:0.86rem;" placeholder="Enter exact Transaction ID from SMS" required />
+
+          <label style="font-size:0.78rem;color:#cbd5e1;">Payment Screenshot (Optional):</label>
+          <input type="file" id="localProofImg" accept="image/*" class="auth-input" style="padding:6px 10px;font-size:0.82rem;" />
+
+          <button type="button" class="send-btn" id="confirmLocalPayBtn" style="margin-top:4px;">Submit Payment Proof</button>
+          <button type="button" class="action-btn" id="stripePayBtn" style="text-align:center;">💳 Pay with Card (Stripe — Coming Soon)</button>
         </div>
-        <div id="payStatusMsg" style="font-size:0.82rem;color:#c4b5fd;"></div>
+
+        <div id="payStatusMsg" style="font-size:0.84rem;color:#c4b5fd;font-weight:600;"></div>
       </div>
     </div>
   </div>
+
   <main class="main">
     <div class="announcement-bar" id="bannerBar"></div>
     <header>
@@ -281,7 +393,9 @@
           <span id="brandName">Yaza AI</span>
         </div>
       </div>
-      <span class="plan-pill" id="currentPlanBadge"></span>
+      <div class="header-right">
+        <span class="plan-pill" id="currentPlanBadge"></span>
+      </div>
     </header>
     <div class="workspace">
       <div class="chat-pane">
@@ -290,13 +404,17 @@
           <div class="file-badge" id="fileBadge"></div>
           <form class="input-box" id="chatForm">
             <input type="file" id="fileInput" hidden accept=".txt,.js,.py,.html,.css,.json,.md,.csv,.pdf,.docx,.xlsx,.xls,image/*,video/*" />
-            <input type="file" id="camInput" hidden accept="image/*" capture="environment" />
+            <input type="file" id="camInput" hidden accept="image/*" capture="user" />
             <button type="button" class="icon-btn" id="attachBtn" title="Attach">+</button>
             <button type="button" class="icon-btn" id="camBtn" title="Camera">📷</button>
-            <input type="text" id="userInput" placeholder="Ask Yaza anything" autocomplete="off" />
+            <textarea id="userInput" rows="1" placeholder="Ask Yaza anything" autocomplete="off"></textarea>
             <button type="button" class="mic-btn" id="micBtn" title="Voice">🎙️</button>
             <button type="submit" class="send-btn" id="sendBtn">Send</button>
           </form>
+          <div class="bottom-upgrade-wrap">
+            <button type="button" class="action-btn" id="viewReceiptBtn" style="display:none;">🧾 Receipt</button>
+            <button type="button" class="bottom-upgrade-btn" id="openUpgradeBtn">⚡ Upgrade to Pro / Premier</button>
+          </div>
         </div>
       </div>
       <div class="preview-pane" id="previewPane">
@@ -309,6 +427,8 @@
       </div>
     </div>
   </main>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
   <script src="app.js"></script>
 </body>
 </html>
